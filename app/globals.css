@@ -13,3 +13,52 @@
     --foreground: #ededed;
   }
 }
+
+.custom-checkbox {
+  @apply h-6 w-6 cursor-pointer appearance-none border border-white;
+}
+.custom-checkbox:checked {
+  @apply bg-brightGreen text-black;
+}
+.custom-checkbox:checked::after {
+  content: "✔"; /* Unicode for a tick mark */
+  @apply block text-center font-bold text-black;
+}
+/* @apply block w-full h-full bg-center bg-no-repeat; */
+/* background-image: url('/icon-check.svg');  */
+
+/* Custom range slider */
+.slider-range {
+  -webkit-appearance: none; /* Remove default styling */
+  appearance: none;
+  width: 100%; /* Full width */
+  height: 8px; /* Slider height */
+  background: #e0e0e0; /* Default background */
+  border-radius: 10px; /* Rounded edges */
+  outline: none; /* Remove outline */
+  cursor: pointer; /* Hand pointer on hover */
+  transition: background 0.2s ease-in-out; /* Smooth transition for background */
+}
+
+/* Slider Thumb (Knob) */
+.slider-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px; /* Knob height */
+  width: 20px; /* Knob width */
+  background: #ffffff; /* White knob */
+  border: 2px solid #00ff00; /* Green border */
+  border-radius: 50%; /* Make it round */
+  cursor: pointer;
+  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.2); /* Optional shadow */
+}
+
+.slider-range::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  background: #ffffff;
+  border: 2px solid #00ff00;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.2);
+}
