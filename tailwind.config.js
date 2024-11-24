@@ -8,10 +8,16 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        darkBackground: "#24232c",
+        subduedText: "#817D92",
+        lightAccent: "#E6E5EA",
+        deepMuted: "#18171F",
+        brightGreen: "#A4FFAF",
+        brightRed: "#F64A4A",
+        coralOrange: "#FB7C58",
+        sunnyYellow: "#F8CD65",
       },
     },
   },
-  plugins: [],
+  plugins: ["prettier-plugin-tailwindcss"],
 };
