@@ -5,11 +5,60 @@ import { useState } from "react";
 
 export default function Home() {
   // State for slider value
-  const [value, setValue] = useState(25);
+  const [length, setLength] = useState(25);
+
+  // State for checkbox options
+  const [options, setOptions] = useState({
+    uppercase: true,
+    lowercase: true,
+    numbers: true,
+    symbols: true,
+  });
+
+  // State for generated password
+  const [password, setPassword] = useState("PTx1f5DaFX");
 
   // Handle slider input
-  const handleInput = (e) => {
-    setValue(e.target.value);
+  const handleLengthChange = (e) => {
+    setLength(Number(e.target.value));
+  };
+
+  // Handle checkbox toggle
+  const handleOptionChange = (e) => {
+    const { id, checked } = e.target;
+    setOptions((prevOptions) => ({
+      ...prevOptions,
+      [id]: checked,
+    }));
+  };
+
+  // Generate random password
+  const generatePassword = () => {
+    const charSets = {
+      uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      lowercase: "abcdefghijklmnopqrstuvwxyz",
+      numbers: "0123456789",
+      symbols: "!@#$%^&*()_+[]{}|;:,.<>?",
+    };
+
+    let availableChars = "";
+    if (options.uppercase) availableChars += charSets.uppercase;
+    if (options.lowercase) availableChars += charSets.lowercase;
+    if (options.numbers) availableChars += charSets.numbers;
+    if (options.symbols) availableChars += charSets.symbols;
+
+    if (availableChars.length === 0) {
+      setPassword("Please select at least one option!");
+      return;
+    }
+
+    let generatedPassword = "";
+    for (let i = 0; i < length; i++) {
+      const randomIndex = Math.floor(Math.random() * availableChars.length);
+      generatedPassword += availableChars[randomIndex];
+    }
+
+    setPassword(generatedPassword);
   };
 
   return (
@@ -19,7 +68,7 @@ export default function Home() {
 
       {/* Generated Password Card */}
       <div className="flex items-center justify-between rounded-md bg-darkBackground p-4 shadow-md">
-        <p className="font-mono text-lg">PTx1f5DaFX</p>
+        <p className="font-mono text-lg">{password}</p>
         <Image
           src="/icon-copy.svg"
           width={20}
@@ -33,7 +82,7 @@ export default function Home() {
         {/* Character Length Slider */}
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">Character Length</p>
-          <p className="text-lg font-bold text-brightGreen">{value}</p>
+          <p className="text-lg font-bold text-brightGreen">{length}</p>
         </div>
 
         <div className="relative w-full">
@@ -41,11 +90,13 @@ export default function Home() {
             type="range"
             min="1"
             max="50"
-            value={value}
-            onInput={handleInput}
+            value={length}
+            onInput={handleLengthChange}
             className="slider-range"
             style={{
-              background: `linear-gradient(to right, #A4FFAF ${(value - 1) * 2}%, #e0e0e0 ${(value - 1) * 2}%)`,
+              background: `linear-gradient(to right, #A4FFAF ${
+                (length - 1) * 2
+              }%, #e0e0e0 ${(length - 1) * 2}%)`,
             }}
           />
         </div>
@@ -59,7 +110,13 @@ export default function Home() {
             { id: "symbols", label: "Include Symbols" },
           ].map(({ id, label }) => (
             <label key={id} className="flex items-center gap-2">
-              <input type="checkbox" id={id} className="custom-checkbox" />
+              <input
+                type="checkbox"
+                id={id}
+                checked={options[id]}
+                onChange={handleOptionChange}
+                className="custom-checkbox"
+              />
               {label}
             </label>
           ))}
@@ -84,7 +141,10 @@ export default function Home() {
         </div>
 
         {/* Generate Button */}
-        <button className="flex items-center justify-center gap-2 rounded-md bg-brightGreen p-4 font-bold uppercase text-black transition hover:bg-green-600">
+        <button
+          onClick={generatePassword}
+          className="flex items-center justify-center gap-2 rounded-md bg-brightGreen p-4 font-bold uppercase text-black transition hover:bg-green-600"
+        >
           Generate
           <img src="/icon-arrow-right.svg" alt="Arrow" className="h-4 w-4" />
         </button>
