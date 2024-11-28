@@ -1,49 +1,64 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
+
+function debounce(func, delay) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => func(...args), delay);
+  };
+}
 
 export default function Home() {
-  const [length, setLength] = useState(25); // State for password length
+  const [length, setLength] = useState(25);
   const [options, setOptions] = useState({
     uppercase: true,
     lowercase: true,
     numbers: true,
     symbols: true,
-  }); // State for checkbox options
-  const [password, setPassword] = useState("PTx1f5DaFX"); // State for generated password
-  const [strength, setStrength] = useState("Weak"); // State for password strength
-  const [copyStatus, setCopyStatus] = useState(false); // State for copy status
-  const [history, setHistory] = useState([]); // State for password history
+  });
+  const [password, setPassword] = useState("PTx1f5DaFX");
+  const [strength, setStrength] = useState("Weak");
+  const [copyStatus, setCopyStatus] = useState(false);
+  const [loading, setLoading] = useState(false); // Loading state
+  const [history, setHistory] = useState([]);
 
-  // On Component Mount, Retrieve History from LocalStorage
   useEffect(() => {
     const savedHistory =
       JSON.parse(localStorage.getItem("passwordHistory")) || [];
     setHistory(savedHistory);
   }, []);
 
-  // Save History to LocalStorage Whenever It Changes
   useEffect(() => {
     localStorage.setItem("passwordHistory", JSON.stringify(history));
   }, [history]);
 
-  // Handle slider input
+  const debouncedSetLength = useCallback(
+    debounce((value) => setLength(value), 300),
+    [],
+  );
+
+  const debouncedSetOptions = useCallback(
+    debounce((newOptions) => setOptions(newOptions), 300),
+    [],
+  );
+
   const handleLengthChange = (e) => {
-    setLength(Number(e.target.value));
+    const value = Number(e.target.value);
+    debouncedSetLength(value);
   };
 
-  // Handle checkbox toggle
   const handleOptionChange = (e) => {
     const { id, checked } = e.target;
-    setOptions((prevOptions) => ({
+    debouncedSetOptions((prevOptions) => ({
       ...prevOptions,
       [id]: checked,
     }));
   };
 
-  // Generate random password
-  const generatePassword = () => {
+  const availableChars = useMemo(() => {
     const charSets = {
       uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
       lowercase: "abcdefghijklmnopqrstuvwxyz",
@@ -51,75 +66,74 @@ export default function Home() {
       symbols: "!@#$%^&*()_+[]{}|;:,.<>?",
     };
 
-    let availableChars = "";
-    if (options.uppercase) availableChars += charSets.uppercase;
-    if (options.lowercase) availableChars += charSets.lowercase;
-    if (options.numbers) availableChars += charSets.numbers;
-    if (options.symbols) availableChars += charSets.symbols;
+    return Object.keys(options)
+      .filter((key) => options[key])
+      .map((key) => charSets[key])
+      .join("");
+  }, [options]);
 
+  const generatePassword = () => {
     if (availableChars.length === 0) {
       setPassword("Please select at least one option!");
       setStrength("Weak");
       return;
     }
 
-    let generatedPassword = "";
-    for (let i = 0; i < length; i++) {
-      const randomIndex = Math.floor(Math.random() * availableChars.length);
-      generatedPassword += availableChars[randomIndex];
-    }
+    setLoading(true); // Start loading
+    setTimeout(() => {
+      let generatedPassword = "";
+      for (let i = 0; i < length; i++) {
+        const randomIndex = Math.floor(Math.random() * availableChars.length);
+        generatedPassword += availableChars[randomIndex];
+      }
 
-    setPassword(generatedPassword);
-    calculateStrength(generatedPassword); // Dynamically update strength
-    updateHistory(generatedPassword); // Update history
+      setPassword(generatedPassword);
+      calculateStrength(generatedPassword); // Dynamically update strength
+      updateHistory(generatedPassword); // Update history
+      setLoading(false); // Stop loading
+    }, 1000); // Simulate a short delay for UX
   };
 
-  // Update History with the New Password
   const updateHistory = (newPassword) => {
     setHistory((prevHistory) => {
-      const updatedHistory = [newPassword, ...prevHistory].slice(0, 3); // Keep only the last 3 passwords
+      const updatedHistory = [newPassword, ...prevHistory].slice(0, 3);
       return updatedHistory;
     });
   };
 
-  // Calculate password strength
   const calculateStrength = (password) => {
     let score = 0;
 
-    // Criteria: Increase score based on length
     if (password.length >= 8) score++;
     if (password.length >= 12) score++;
     if (password.length >= 16) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[!@#$%^&*()_+[\]{}|;:,.<>?]/.test(password)) score++;
 
-    // Criteria: Increase score based on character variety
-    if (/[A-Z]/.test(password)) score++; // Contains uppercase
-    if (/[a-z]/.test(password)) score++; // Contains lowercase
-    if (/[0-9]/.test(password)) score++; // Contains numbers
-    if (/[!@#$%^&*()_+[\]{}|;:,.<>?]/.test(password)) score++; // Contains symbols
-
-    // Determine strength level based on score
     if (score <= 2) setStrength("Weak");
     else if (score <= 4) setStrength("Medium");
     else setStrength("Strong");
   };
 
-  // Copy password to clipboard
   const copyToClipboard = () => {
     navigator.clipboard.writeText(password).then(() => {
-      setCopyStatus(true); // Indicate success
-      setTimeout(() => setCopyStatus(false), 2000); // Reset status after 2 seconds
+      setCopyStatus(true);
+      setTimeout(() => setCopyStatus(false), 2000);
     });
   };
 
   return (
     <div className="flex min-h-screen flex-col gap-5 bg-black p-4 font-[family-name:var(--font-Jet)] font-extralight text-white">
-      {/* Page Title */}
       <h1 className="text-center text-2xl font-semibold">Password Generator</h1>
 
-      {/* Generated Password Card */}
       <div className="flex items-center justify-between rounded-md bg-darkBackground p-4 shadow-md">
         <p className="font-mono text-lg">{password}</p>
-        <button onClick={copyToClipboard} aria-label="Copy to clipboard">
+        <button
+          onClick={copyToClipboard}
+          aria-label={`Copy password to clipboard${copyStatus ? " - Copied!" : ""}`}
+        >
           <Image
             src={copyStatus ? "/icon-check-green.svg" : "/icon-copy.svg"}
             width={20}
@@ -129,9 +143,8 @@ export default function Home() {
         </button>
       </div>
 
-      {/* Recent History Section */}
       <div className="flex flex-col gap-2 rounded-md bg-darkBackground p-4 shadow-md">
-        <h2 className="text-lg font-semibold">Recent Passwords (3 max)</h2>
+        <h2 className="text-lg font-semibold">Recent Passwords</h2>
         {history.length === 0 ? (
           <p className="text-sm text-gray-400">No passwords generated yet.</p>
         ) : (
@@ -145,9 +158,7 @@ export default function Home() {
         )}
       </div>
 
-      {/* Settings Section */}
       <div className="flex flex-col gap-4 rounded-md bg-darkBackground p-6 shadow-md">
-        {/* Character Length Slider */}
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">Character Length</p>
           <p className="text-lg font-bold text-brightGreen">{length}</p>
@@ -158,9 +169,10 @@ export default function Home() {
             type="range"
             min="1"
             max="50"
-            value={length}
+            defaultValue={length}
             onInput={handleLengthChange}
             className="slider-range"
+            aria-label={`Password length: ${length}`}
             style={{
               background: `linear-gradient(to right, #A4FFAF ${
                 (length - 1) * 2
@@ -169,7 +181,6 @@ export default function Home() {
           />
         </div>
 
-        {/* Checkbox Options */}
         <div className="flex flex-col gap-2">
           {[
             { id: "uppercase", label: "Include Uppercase Letters" },
@@ -181,16 +192,16 @@ export default function Home() {
               <input
                 type="checkbox"
                 id={id}
-                checked={options[id]}
+                defaultChecked={options[id]}
                 onChange={handleOptionChange}
                 className="custom-checkbox"
+                aria-label={label}
               />
               {label}
             </label>
           ))}
         </div>
 
-        {/* Strength Indicator */}
         <div className="flex justify-between rounded-md bg-deepMuted p-4 shadow-md">
           <p className="font-medium uppercase text-subduedText">Strength</p>
           <div className="flex items-center gap-4">
@@ -225,13 +236,23 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Generate Button */}
         <button
           onClick={generatePassword}
           className="flex items-center justify-center gap-2 rounded-md bg-brightGreen p-4 font-bold uppercase text-black transition hover:bg-green-600"
+          aria-label="Generate a new password"
         >
-          Generate
-          <img src="/icon-arrow-right.svg" alt="Arrow" className="h-4 w-4" />
+          {loading ? (
+            <div className="spinner h-6 w-6 animate-spin rounded-full border-4 border-gray-300 border-t-brightGreen"></div>
+          ) : (
+            <>
+              Generate
+              <img
+                src="/icon-arrow-right.svg"
+                alt="Arrow"
+                className="h-4 w-4"
+              />
+            </>
+          )}
         </button>
       </div>
     </div>
