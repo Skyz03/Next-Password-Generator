@@ -104,16 +104,21 @@ export default function Home() {
   const calculateStrength = (password) => {
     let score = 0;
 
-    if (password.length >= 8) score++;
-    if (password.length >= 12) score++;
-    if (password.length >= 16) score++;
-    if (/[A-Z]/.test(password)) score++;
-    if (/[a-z]/.test(password)) score++;
-    if (/[0-9]/.test(password)) score++;
-    if (/[!@#$%^&*()_+[\]{}|;:,.<>?]/.test(password)) score++;
+    // Check for length
+    if (password.length >= 8) score++; // Minimum acceptable length
+    if (password.length >= 12) score++; // Better length
+    if (password.length >= 16) score++; // Optimal length
 
-    if (score <= 2) setStrength("Weak");
-    else if (score <= 4) setStrength("Medium");
+    // Check for character variety
+    if (/[A-Z]/.test(password)) score++; // Uppercase letters
+    if (/[a-z]/.test(password)) score++; // Lowercase letters
+    if (/[0-9]/.test(password)) score++; // Numbers
+    if (/[!@#$%^&*()_+[\]{}|;:,.<>?]/.test(password)) score++; // Symbols
+
+    // Determine strength based on score
+    if (score <= 2) setStrength("Too Weak!");
+    else if (score <= 4) setStrength("Weak");
+    else if (score <= 6) setStrength("Medium");
     else setStrength("Strong");
   };
 
@@ -210,11 +215,13 @@ export default function Home() {
             <div className="flex items-center gap-4">
               <p
                 className={`font-semibold uppercase ${
-                  strength === "Weak"
-                    ? "text-red-500"
-                    : strength === "Medium"
-                      ? "text-yellow-500"
-                      : "text-green-500"
+                  strength === "Too Weak!"
+                    ? "text-brightRed"
+                    : strength === "Weak"
+                      ? "text-coralOrange"
+                      : strength === "Medium"
+                        ? "text-sunnyYellow"
+                        : "text-green-500"
                 }`}
               >
                 {strength}
@@ -225,12 +232,20 @@ export default function Home() {
                     key={index}
                     className={`h-7 w-2 ${
                       index <
-                      (strength === "Weak" ? 1 : strength === "Medium" ? 3 : 4)
-                        ? strength === "Weak"
-                          ? "bg-red-500"
+                      (strength === "Too Weak!"
+                        ? 1
+                        : strength === "Weak"
+                          ? 2
                           : strength === "Medium"
-                            ? "bg-yellow-500"
-                            : "bg-green-500"
+                            ? 3
+                            : 4)
+                        ? strength === "Too Weak!"
+                          ? "bg-brightRed"
+                          : strength === "Weak"
+                            ? "bg-coralOrange"
+                            : strength === "Medium"
+                              ? "bg-sunnyYellow"
+                              : "bg-green-500"
                         : "border-2 bg-transparent"
                     }`}
                   />
