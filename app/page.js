@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const [length, setLength] = useState(25); // State for password length
@@ -14,6 +14,19 @@ export default function Home() {
   const [password, setPassword] = useState("PTx1f5DaFX"); // State for generated password
   const [strength, setStrength] = useState("Weak"); // State for password strength
   const [copyStatus, setCopyStatus] = useState(false); // State for copy status
+  const [history, setHistory] = useState([]); // State for password history
+
+  // On Component Mount, Retrieve History from LocalStorage
+  useEffect(() => {
+    const savedHistory =
+      JSON.parse(localStorage.getItem("passwordHistory")) || [];
+    setHistory(savedHistory);
+  }, []);
+
+  // Save History to LocalStorage Whenever It Changes
+  useEffect(() => {
+    localStorage.setItem("passwordHistory", JSON.stringify(history));
+  }, [history]);
 
   // Handle slider input
   const handleLengthChange = (e) => {
@@ -58,6 +71,15 @@ export default function Home() {
 
     setPassword(generatedPassword);
     calculateStrength(generatedPassword); // Dynamically update strength
+    updateHistory(generatedPassword); // Update history
+  };
+
+  // Update History with the New Password
+  const updateHistory = (newPassword) => {
+    setHistory((prevHistory) => {
+      const updatedHistory = [newPassword, ...prevHistory].slice(0, 3); // Keep only the last 3 passwords
+      return updatedHistory;
+    });
   };
 
   // Calculate password strength
@@ -105,6 +127,22 @@ export default function Home() {
             alt={copyStatus ? "Copied!" : "Copy password"}
           />
         </button>
+      </div>
+
+      {/* Recent History Section */}
+      <div className="flex flex-col gap-2 rounded-md bg-darkBackground p-4 shadow-md">
+        <h2 className="text-lg font-semibold">Recent Passwords (3 max)</h2>
+        {history.length === 0 ? (
+          <p className="text-sm text-gray-400">No passwords generated yet.</p>
+        ) : (
+          <ul className="list-disc pl-4 text-sm text-gray-300">
+            {history.map((item, index) => (
+              <li key={index} className="font-mono">
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Settings Section */}
