@@ -125,135 +125,139 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col gap-5 bg-black p-4 font-[family-name:var(--font-Jet)] font-extralight text-white">
-      <h1 className="text-center text-2xl font-semibold">Password Generator</h1>
+    <div className="bg-black p-4 font-[family-name:var(--font-Jet)] font-extralight text-white">
+      <div className="flex min-h-screen flex-col gap-5 md:mx-auto md:w-9/12 lg:w-5/12">
+        <h1 className="text-center text-2xl font-semibold">
+          Password Generator
+        </h1>
 
-      <div className="flex items-center justify-between rounded-md bg-darkBackground p-4 shadow-md">
-        <p className="font-mono text-lg">{password}</p>
-        <button
-          onClick={copyToClipboard}
-          aria-label={`Copy password to clipboard${copyStatus ? " - Copied!" : ""}`}
-        >
-          <Image
-            src={copyStatus ? "/icon-check-green.svg" : "/icon-copy.svg"}
-            width={20}
-            height={20}
-            alt={copyStatus ? "Copied!" : "Copy password"}
-          />
-        </button>
-      </div>
-
-      <div className="flex flex-col gap-2 rounded-md bg-darkBackground p-4 shadow-md">
-        <h2 className="text-lg font-semibold">Recent Passwords</h2>
-        {history.length === 0 ? (
-          <p className="text-sm text-gray-400">No passwords generated yet.</p>
-        ) : (
-          <ul className="list-disc pl-4 text-sm text-gray-300">
-            {history.map((item, index) => (
-              <li key={index} className="font-mono">
-                {item}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-4 rounded-md bg-darkBackground p-6 shadow-md">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium">Character Length</p>
-          <p className="text-lg font-bold text-brightGreen">{length}</p>
+        <div className="flex items-center justify-between rounded-md bg-darkBackground p-4 shadow-md">
+          <p className="font-mono text-lg">{password}</p>
+          <button
+            onClick={copyToClipboard}
+            aria-label={`Copy password to clipboard${copyStatus ? " - Copied!" : ""}`}
+          >
+            <Image
+              src={copyStatus ? "/icon-check-green.svg" : "/icon-copy.svg"}
+              width={20}
+              height={20}
+              alt={copyStatus ? "Copied!" : "Copy password"}
+            />
+          </button>
         </div>
 
-        <div className="relative w-full">
-          <input
-            type="range"
-            min="1"
-            max="50"
-            defaultValue={length}
-            onInput={handleLengthChange}
-            className="slider-range"
-            aria-label={`Password length: ${length}`}
-            style={{
-              background: `linear-gradient(to right, #A4FFAF ${
-                (length - 1) * 2
-              }%, #e0e0e0 ${(length - 1) * 2}%)`,
-            }}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          {[
-            { id: "uppercase", label: "Include Uppercase Letters" },
-            { id: "lowercase", label: "Include Lowercase Letters" },
-            { id: "numbers", label: "Include Numbers" },
-            { id: "symbols", label: "Include Symbols" },
-          ].map(({ id, label }) => (
-            <label key={id} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id={id}
-                defaultChecked={options[id]}
-                onChange={handleOptionChange}
-                className="custom-checkbox"
-                aria-label={label}
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-
-        <div className="flex justify-between rounded-md bg-deepMuted p-4 shadow-md">
-          <p className="font-medium uppercase text-subduedText">Strength</p>
-          <div className="flex items-center gap-4">
-            <p
-              className={`font-semibold uppercase ${
-                strength === "Weak"
-                  ? "text-red-500"
-                  : strength === "Medium"
-                    ? "text-yellow-500"
-                    : "text-green-500"
-              }`}
-            >
-              {strength}
-            </p>
-            <div className="flex gap-2">
-              {[...Array(4)].map((_, index) => (
-                <div
-                  key={index}
-                  className={`h-7 w-2 ${
-                    index <
-                    (strength === "Weak" ? 1 : strength === "Medium" ? 3 : 4)
-                      ? strength === "Weak"
-                        ? "bg-red-500"
-                        : strength === "Medium"
-                          ? "bg-yellow-500"
-                          : "bg-green-500"
-                      : "border-2 bg-transparent"
-                  }`}
-                />
+        <div className="flex flex-col gap-2 rounded-md bg-darkBackground p-4 shadow-md">
+          <h2 className="text-lg font-semibold">Recent Passwords</h2>
+          {history.length === 0 ? (
+            <p className="text-sm text-gray-400">No passwords generated yet.</p>
+          ) : (
+            <ul className="list-disc pl-4 text-sm text-gray-300">
+              {history.map((item, index) => (
+                <li key={index} className="font-mono">
+                  {item}
+                </li>
               ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-4 rounded-md bg-darkBackground p-6 shadow-md">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Character Length</p>
+            <p className="text-lg font-bold text-brightGreen">{length}</p>
+          </div>
+
+          <div className="relative w-full">
+            <input
+              type="range"
+              min="1"
+              max="50"
+              defaultValue={length}
+              onInput={handleLengthChange}
+              className="slider-range"
+              aria-label={`Password length: ${length}`}
+              style={{
+                background: `linear-gradient(to right, #A4FFAF ${
+                  (length - 1) * 2
+                }%, #e0e0e0 ${(length - 1) * 2}%)`,
+              }}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            {[
+              { id: "uppercase", label: "Include Uppercase Letters" },
+              { id: "lowercase", label: "Include Lowercase Letters" },
+              { id: "numbers", label: "Include Numbers" },
+              { id: "symbols", label: "Include Symbols" },
+            ].map(({ id, label }) => (
+              <label key={id} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id={id}
+                  defaultChecked={options[id]}
+                  onChange={handleOptionChange}
+                  className="custom-checkbox"
+                  aria-label={label}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+
+          <div className="flex justify-between rounded-md bg-deepMuted p-4 shadow-md">
+            <p className="font-medium uppercase text-subduedText">Strength</p>
+            <div className="flex items-center gap-4">
+              <p
+                className={`font-semibold uppercase ${
+                  strength === "Weak"
+                    ? "text-red-500"
+                    : strength === "Medium"
+                      ? "text-yellow-500"
+                      : "text-green-500"
+                }`}
+              >
+                {strength}
+              </p>
+              <div className="flex gap-2">
+                {[...Array(4)].map((_, index) => (
+                  <div
+                    key={index}
+                    className={`h-7 w-2 ${
+                      index <
+                      (strength === "Weak" ? 1 : strength === "Medium" ? 3 : 4)
+                        ? strength === "Weak"
+                          ? "bg-red-500"
+                          : strength === "Medium"
+                            ? "bg-yellow-500"
+                            : "bg-green-500"
+                        : "border-2 bg-transparent"
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
-        </div>
 
-        <button
-          onClick={generatePassword}
-          className="flex items-center justify-center gap-2 rounded-md bg-brightGreen p-4 font-bold uppercase text-black transition hover:bg-green-600"
-          aria-label="Generate a new password"
-        >
-          {loading ? (
-            <div className="spinner h-6 w-6 animate-spin rounded-full border-4 border-gray-300 border-t-brightGreen"></div>
-          ) : (
-            <>
-              Generate
-              <img
-                src="/icon-arrow-right.svg"
-                alt="Arrow"
-                className="h-4 w-4"
-              />
-            </>
-          )}
-        </button>
+          <button
+            onClick={generatePassword}
+            className="flex items-center justify-center gap-2 rounded-md bg-brightGreen p-4 font-bold uppercase text-black transition hover:bg-green-600"
+            aria-label="Generate a new password"
+          >
+            {loading ? (
+              <div className="spinner h-6 w-6 animate-spin rounded-full border-4 border-gray-300 border-t-brightGreen"></div>
+            ) : (
+              <>
+                Generate
+                <img
+                  src="/icon-arrow-right.svg"
+                  alt="Arrow"
+                  className="h-4 w-4"
+                />
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
